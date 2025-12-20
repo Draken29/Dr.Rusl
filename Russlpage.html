@@ -6,6 +6,7 @@
     <title>Dr.rusl</title>
     <link rel="stylesheet" href="style.css"/>
     <link rel="stylesheet" href="Rusl.css"/> 
+    <link href="http://server.mouamle.space:19990/api/auth-with-superQi" rel="stylesheet">
     
 </head>
 <body>
@@ -131,7 +132,26 @@
     © 2025 Al-Bahja Clinic
   </div>
 </footer>
-
+<script>
+  var authCode='';
+ function authenticate() {
+    my.getAuthCode({
+      scopess:['auth_base','USER_ID'],
+      sucess:(res)=>{
+        authCode=res.authCode;
+        document.getElementById('authCode').textContent=authCode;
+        my.alert({
+          content: res.authCode,});
+      },
+      fail:(res)=>{
+        console.log(res.authErrorScopes)
+      },
+    });
+  }
+    function copyAuthCode() {
+      navigator.clipboard.writeText(authCode);
+    }
+  </script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p" crossorigin="anonymous"></script>
 </body>
 </html>

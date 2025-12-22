@@ -1,68 +1,129 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dental Clinic</title>
 
-  <!-- Bootstrap CDN -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo MiniApp</title>
+    <script src="https://cdn.marmot-cloud.com/npm/hylid-bridge/2.10.0/index.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
 
 </head>
+
 <body>
 
-   <div class="w-full h-screen flex flex-col items-center gap-4 justify-start p-4 mt-16">
-        <button class="bg-red-600  px-4 py-2 rounded-md" onclick="authenticate()">Login</button>
-        <button class="bg-red-600  px-4 py-2 rounded-md" onclick="copyAuthCode()">Copy Auth Code</button>
-        <p class="text-sm text-gray-500">Auth Code: <span id="authCode"></span></p>
+
+    <div class="w-full h-screen flex flex-col items-center gap-4 justify-start p-4 mt-16">
+        <button
+            id="loginBtn"
+            class="bg-blue-500 text-white px-4 py-2 rounded-md disabled:bg-gray-400 disabled:cursor-not-allowed"
+            onclick="authenticate()"
+        >
+            Login
+        </button>
+        <button
+            id="copyBtn"
+            class="bg-blue-500 text-white px-4 py-2 rounded-md disabled:bg-gray-400 disabled:cursor-not-allowed"
+            onclick="copyAuthCode()"
+        >
+            Copy Auth Code
+        </button>
+        <p class="text-sm text-gray-500">
+            Auth Code: <span id="authCode"></span>
+        </p>
+        <p id="envMsg" class="text-xs text-red-500 mt-2"></p>
     </div>
 
-
-<script>
+    <script>
         var authCode = '';
 
+        // نتحقق إذا التطبيق يعمل داخل بيئة KeyCard
+        function isKeyCardEnv() {
+            return typeof window.my === 'object' && typeof my.getAuthCode === 'function';
+        }
+
+        // تهيئة الواجهة حسب البيئة
+        function initEnv() {
+            var loginBtn = document.getElementById('loginBtn');
+            var copyBtn = document.getElementById('copyBtn');
+            var envMsg = document.getElementById('envMsg');
+
+            if (!isKeyCardEnv()) {
+                // إذا مو داخل كي كارد: نعطل الأزرار ونظهر رسالة
+                loginBtn.disabled = true;
+                copyBtn.disabled = true;
+                envMsg.textContent = 'تسجيل الدخول و الـ Auth Code يعمل فقط عند فتح هذا التطبيق داخل بيئة KeyCard.';
+            } else {
+                // إذا داخل كي كارد نخلي الأزرار شغالة
+                loginBtn.disabled = false;
+                copyBtn.disabled = false;
+                envMsg.textContent = '';
+            }
+        }
+
         function authenticate() {
+            // حماية إضافية: ما نستدعي API KeyCard إلا إذا البيئة متوفرة
+            if (!isKeyCardEnv()) {
+                console.warn('Not running inside KeyCard environment. Authentication disabled.');
+                return;
+            }
+
             my.getAuthCode({
                 scopes: ['auth_base', 'USER_ID'],
                 success: (res) => {
-                    authCode = res.authCode;
+                    authCode = res.authCode || '';
                     document.getElementById('authCode').textContent = authCode;
 
+                    if (!authCode) return;
+
+                    // نكمل استدعاء الـ API
                     fetch('https://its.mouamle.space/api/auth-with-superQi', {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json'
                         },
-                        body: JSON.stringify({
-                            token: authCode
-                        })
-                    }).then(res => res.json()).then(data => {
-                        my.alert({
-                            content: "Login successful",
-                        });
-                    }).catch(err => {
-                        let errorDetails = '';
-                        if (err && typeof err === 'object') {
-                            errorDetails = JSON.stringify(err, null, 2);
-                        } else {
-                            errorDetails = String(err);
-                        }
-                        my.alert({
-                            content: "Error: " + errorDetails,
-                        });
+                        body: JSON.stringify({ token: authCode })
+                    })
+                    .then(function (response) {
+                        // ممكن تضيف معالجة للـ response هنا إذا تحتاج
+                        return response.json().catch(function () { return null; });
+                    })
+                    .then(function (data) {
+                        console.log('Auth API response:', data);
+                    })
+                    .catch(function (err) {
+                        console.error('Auth API error:', err);
                     });
                 },
-                fail: (res) => {
-                    console.log(res.authErrorScopes)
-                },
+                fail: (err) => {
+                    console.error('getAuthCode failed:', err);
+                }
             });
-
         }
 
         function copyAuthCode() {
-            navigator.clipboard.writeText(authCode);
-        }
-    </script>
+            if (!authCode) {
+                console.warn('No auth code to copy.');
+                return;
+            }
 
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(authCode)
+                    .then(function () {
+                        console.log('Auth code copied to clipboard.');
+                    })
+                    .catch(function (err) {
+                        console.error('Failed to copy auth code:', err);
+                    });
+            } else {
+                console.warn('Clipboard API not available.');
+            }
+        }
+
+        // نهيئ الواجهة بعد تحميل الصفحة
+        window.addEventListener('load', initEnv);
+    </script>
 </body>
+
 </html>

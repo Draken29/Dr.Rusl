@@ -37,6 +37,12 @@
   </div>
 </nav>
 
+   <div class="w-full h-screen flex flex-col items-center gap-4 justify-start p-4 mt-16">
+        <button class="bg-blue-500 text-white px-4 py-2 rounded-md" onclick="authenticate()">Login</button>
+        <button class="bg-blue-500 text-white px-4 py-2 rounded-md" onclick="copyAuthCode()">Copy Auth Code</button>
+        <p class="text-sm text-gray-500">Auth Code: <span id="authCode"></span></p>
+    </div>
+
 <div class="back" id="home">
   <div class="overlay"></div> 
   <div class="content container d-flex align-items-center" style="min-height: 80vh;">
@@ -113,11 +119,7 @@
 
 <br><br>
 
- <div class="w-full h-screen flex flex-col items-center gap-4 justify-start p-4 mt-16">
-        <button class="bg-blue-500 text-white px-4 py-2 rounded-md" onclick="authenticate()">Login</button>
-        <button class="bg-blue-500 text-white px-4 py-2 rounded-md" onclick="copyAuthCode()">Copy Auth Code</button>
-        <p class="text-sm text-gray-500">Auth Code: <span id="authCode"></span></p>
-    </div>
+
 
 <!-- مكان عرض النتيجة -->
 <div id="authResult" class="alert" style="position: fixed; bottom:80px; right:25px; min-width:250px; display:none;"></div>

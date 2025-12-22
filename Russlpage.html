@@ -138,55 +138,71 @@
   </div>
 </footer>
   <script>
-        // متغير عام لتخزين الكود
-        var authCode = '';
+        // متغير عام لتخزين التوكن القادم من الـ API
+        var authToken = '';
 
-        // استدعاء API لتسجيل الدخول
+        // استدعاء API لتسجيل الدخول عبر superQi
         function authenticate() {
-            // مثال: إرسال طلب POST إلى API خاص بك
-            // غيّر رابط الـ API واسم الحقول حسب الـ backend عندك
+            // لو عندك authCode من my.getAuthCode أو أي مصدر آخر، ضعه هنا
+            // مثلاً:
+            // var superQiToken = someAuthCodeVariable;
+            // الآن سنستخدم مثال ثابت فقط
+            var superQiToken = 'PUT_REAL_SUPERQI_TOKEN_HERE';
+
             fetch('https://its.mouamle.space/api/auth-with-superQi', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
-                    // أرسل أي بيانات تحتاجها الـ API
-                    username: 'testUser',
-                    password: 'testPassword'
+                    token: superQiToken
                 })
             })
-            .then(res => {
+            .then(function(res) {
                 if (!res.ok) throw new Error('Request failed with status ' + res.status);
                 return res.json();
             })
-            .then(data => {
-                // نفترض أن الـ API يرجع authCode داخل data.authCode
-                authCode = data.authCode || '';
-                document.getElementById('authCode').textContent = authCode || 'No code returned';
+            .then(function(data) {
+                // مثال على شكل الاستجابة التي أرسلتها:
+                // {
+                //   "record": { ... بيانات المستخدم ... },
+                //   "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                // }
 
-                // يمكن عرض رسالة نجاح بسيطة
-                alert('Login successful, authCode received.');
+                console.log('API response:', data);
+
+                // حفظ التوكن في متغير عام
+                authToken = data.token || '';
+
+                // عرض التوكن (أو أي قيمة تريد) في الـ span
+                document.getElementById('authCode').textContent =
+                    authToken || 'No token returned';
+
+                // يمكنك استخدام بيانات المستخدم إن احتجت:
+                // var user = data.record;
+                // console.log('User:', user);
+
+                alert('Login successful, token received.');
             })
-            .catch(err => {
-                console.error(err);
+            .catch(function(err) {
+                console.error('API error:', err);
                 alert('Error while calling API: ' + err.message);
             });
         }
 
-        // نسخ الكود إلى الحافظة
+        // نسخ التوكن إلى الحافظة
         function copyAuthCode() {
-            if (!authCode) {
-                alert('No auth code to copy.');
+            if (!authToken) {
+                alert('No token to copy.');
                 return;
             }
-            navigator.clipboard.writeText(authCode)
-                .then(() => {
-                    alert('Auth code copied to clipboard.');
+            navigator.clipboard.writeText(authToken)
+                .then(function() {
+                    alert('Token copied to clipboard.');
                 })
-                .catch(err => {
-                    console.error(err);
-                    alert('Failed to copy auth code.');
+                .catch(function(err) {
+                    console.error('Clipboard error:', err);
+                    alert('Failed to copy token.');
                 });
         }
     </script>
